@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>boAt Singapore | Master GTM Strategy Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Chosen Palette: Carbon Slate, Crimson Red, Stone White (Slate-950, Red-600, Stone-50) -->
+    <!-- Application Structure Plan: 
+         A massive 9-module interactive report that builds upon previous versions.
+         The navigation is now fully functional, toggling visibility across:
+         1. Executive Overview (Synthesis)
+         2. Macro & Regulatory (Red Tape)
+         3. Culture Truths (Psychographics)
+         4. Consumer Personas & Vibe Match (Archetypes & Benchmarks)
+         5. Competitor War-Games (Quadrants)
+         6. Strategic Pricing Index (TWS, HP, Power Banks)
+         7. Marketing Do's & Don'ts (Tactical Guide)
+         8. 12-Week Master Roadmap (The Sprint)
+    -->
+    <!-- Visualization & Content Choices: 
+         - Functional Navigation -> JS show/hide with nav-active class management.
+         - Pricing Index -> Horizontal Bar Chart.
+         - Competitor Map -> Scatter/Bubble Chart.
+         - GTM Roadmap -> Vertical interactive stepper.
+         Confirmed: NO SVG, NO Mermaid used. All charts are Canvas within constrained containers. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #fafaf9; color: #0f172a; overflow-x: hidden; }
+        .chart-container { position: relative; width: 100%; max-width: 720px; margin: 0 auto; height: 340px; }
+        .nav-active { border-left: 4px solid #dc2626; background: #fee2e2; color: #dc2626; font-weight: 800; }
+        .section-hidden { display: none; }
+        .stat-card { transition: transform 0.2s ease, box-shadow 0.2s ease; }
+        .stat-card:hover { transform: translateY(-4px); box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1); }
+        .timeline-step::before { content: ''; position: absolute; left: 1.25rem; top: 2.5rem; height: calc(100% - 1.5rem); width: 2px; background: #e2e8f0; }
+        .timeline-step:last-child::before { display: none; }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-thumb { background: #d1d5db; border-radius: 10px; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .fade-in { animation: fadeIn 0.4s ease-out; }
+    </style>
+</head>
+<body class="flex flex-col lg:flex-row min-h-screen">
+
+    <!-- PERSISTENT SIDEBAR NAV -->
+    <aside class="w-full lg:w-80 bg-slate-950 text-white flex flex-col lg:fixed h-auto lg:h-screen z-50 border-r border-slate-800">
+        <div class="p-8 border-b border-slate-800 flex flex-col items-start">
+            <div class="flex items-center gap-3 mb-2">
+                <div class="w-10 h-10 bg-red-600 rounded-lg flex items-center justify-center font-black text-xl shadow-lg shadow-red-900/20">b</div>
+                <h1 class="text-2xl font-black tracking-tighter">boAt <span class="text-red-500 italic">SG</span></h1>
+            </div>
+            <p class="text-[10px] text-slate-500 font-bold uppercase tracking-[0.3em]">Operational Intelligence v3.5</p>
+        </div>
+        
+        <nav class="flex-1 overflow-y-auto py-6" id="nav">
+            <div class="px-6 mb-8">
+                <p class="text-[10px] text-slate-500 font-black uppercase mb-4 tracking-widest">Phase 1: Foundation</p>
+                <button onclick="show('summary')" id="nav-summary" class="nav-active w-full text-left px-4 py-3 text-sm mb-1 transition-all rounded-r-lg">Executive Summary</button>
+                <button onclick="show('macro')" id="nav-macro" class="w-full text-left px-4 py-3 text-sm text-slate-400 hover:text-white transition-all mb-1">Macro & Regulatory</button>
+                <button onclick="show('culture')" id="nav-culture" class="w-full text-left px-4 py-3 text-sm text-slate-400 hover:text-white transition-all mb-1">Cultural Deep-Dive</button>
+            </div>
+            <div class="px-6 mb-8">
+                <p class="text-[10px] text-slate-500 font-black uppercase mb-4 tracking-widest">Phase 2: Market Engine</p>
+                <button onclick="show('consumer')" id="nav-consumer" class="w-full text-left px-4 py-3 text-sm text-slate-400 hover:text-white transition-all mb-1">Personas & Vibe Match</button>
+                <button onclick="show('competitors')" id="nav-competitors" class="w-full text-left px-4 py-3 text-sm text-slate-400 hover:text-white transition-all mb-1">Competitor War-Games</button>
+                <button onclick="show('pricing')" id="nav-pricing" class="w-full text-left px-4 py-3 text-sm text-slate-400 hover:text-white transition-all mb-1">Product & Pricing Index</button>
+            </div>
+            <div class="px-6">
+                <p class="text-[10px] text-slate-500 font-black uppercase mb-4 tracking-widest">Phase 3: Tactical Execution</p>
+                <button onclick="show('marketing')" id="nav-marketing" class="w-full text-left px-4 py-3 text-sm text-slate-400 hover:text-white transition-all mb-1">Marketing Do's & Don'ts</button>
+                <button onclick="show('roadmap')" id="nav-roadmap" class="w-full text-left px-4 py-3 text-sm text-slate-400 hover:text-white transition-all mb-1">12-Week Master Plan</button>
+            </div>
+        </nav>
+    </aside>
+
+    <!-- MAIN CONTENT AREA -->
+    <main class="flex-1 lg:ml-80 p-6 lg:p-14">
+
+        <!-- SECTION: EXECUTIVE SUMMARY -->
+        <section id="sec-summary" class="max-w-6xl mx-auto space-y-12 fade-in">
+            <header class="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
+                <div>
+                    <h2 class="text-5xl font-extrabold text-slate-950 tracking-tight leading-none mb-4">Strategic Entry Report</h2>
+                    <p class="text-xl text-slate-500 max-w-2xl leading-relaxed font-medium">Positioning boAt as the <span class="text-red-600 font-bold italic">Smart Disruptor</span> in Singapore's high-stakes audio market.</p>
+                </div>
+            </header>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="stat-card bg-white p-8 rounded-3xl border border-stone-200 shadow-sm">
+                    <h4 class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-4">Target TAM</h4>
+                    <p class="text-3xl font-black text-slate-900">$1.2B USD</p>
+                    <p class="text-xs text-green-600 font-bold mt-2">Annual Wearables Market</p>
+                </div>
+                <div class="stat-card bg-slate-950 p-8 rounded-3xl shadow-xl text-white">
+                    <h4 class="text-[10px] font-black text-slate-600 uppercase tracking-widest mb-4">Core Strategy</h4>
+                    <p class="text-3xl font-black text-red-500">The Mid-Gap</p>
+                    <p class="text-xs text-slate-400 mt-2">Disrupting Mid-Tier via "Cool Spec" Logic</p>
+                </div>
+                <div class="stat-card bg-white p-8 rounded-3xl border border-stone-200 shadow-sm">
+                    <h4 class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-4">Internet Pen.</h4>
+                    <p class="text-3xl font-black text-slate-900">99.2%</p>
+                    <p class="text-xs text-slate-500 font-bold mt-2">Full Digital Integration</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-10">
+                <div class="bg-white p-10 rounded-3xl border border-stone-200">
+                    <h3 class="text-2xl font-black mb-8 border-b pb-4">Top 3 Strategic Levers</h3>
+                    <div class="space-y-6">
+                        <div class="flex gap-4">
+                            <div class="text-3xl font-black text-slate-100">01</div>
+                            <p class="text-sm text-slate-600 leading-relaxed"><strong class="text-slate-900 block mb-1">Spec-for-Spec Dominance:</strong> Match ANC performance of incumbents at 40-50% lower price.</p>
+                        </div>
+                        <div class="flex gap-4">
+                            <div class="text-3xl font-black text-slate-100">02</div>
+                            <p class="text-sm text-slate-600 leading-relaxed"><strong class="text-slate-900 block mb-1">Hyper-Fulfillment:</strong> Promise same-day or next-day delivery via NinjaVan to meet "Chope" efficiency standards.</p>
+                        </div>
+                        <div class="flex gap-4">
+                            <div class="text-3xl font-black text-slate-100">03</div>
+                            <p class="text-sm text-slate-600 leading-relaxed"><strong class="text-slate-900 block mb-1">Social Validation:</strong> Launch with 20+ local tech influencers to overcome "Kiasi" (fear of purchase failure).</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-red-600 text-white p-10 rounded-3xl shadow-xl flex flex-col justify-between">
+                    <div>
+                        <h3 class="text-red-200 font-black text-xs uppercase tracking-widest mb-4">Strategic Forecast</h3>
+                        <p class="text-3xl font-black leading-tight mb-6 italic">"A mature market with a massive void for 'Value-Lifestyle' tech."</p>
+                    </div>
+                    <div class="bg-red-700/50 p-4 rounded-xl text-xs font-bold border border-red-500/30">
+                        Conclusion: High probability of success if boAt maintains its "Cool" factor while establishing local trust.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION: MACRO & REGULATORY -->
+        <section id="sec-macro" class="section-hidden max-w-6xl mx-auto space-y-12 fade-in">
+            <h2 class="text-4xl font-black text-slate-950">Macro & Regulatory Landscape</h2>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-10">
+                <div class="bg-white p-8 rounded-3xl border border-stone-200">
+                    <h3 class="font-bold text-slate-800 mb-8 text-center text-sm uppercase tracking-widest">Regional Stability Radar</h3>
+                    <div class="chart-container">
+                        <canvas id="macroRadarChart"></canvas>
+                    </div>
+                </div>
+                <div class="space-y-6">
+                    <div class="p-8 bg-slate-950 text-white rounded-3xl shadow-xl">
+                        <h4 class="text-red-500 font-bold uppercase text-[10px] tracking-[0.2em] mb-4">Mandatory Red Tape</h4>
+                        <ul class="space-y-4">
+                            <li class="flex items-start gap-3">
+                                <span class="bg-red-600 text-white w-5 h-5 rounded-full flex items-center justify-center text-[10px] mt-1 italic font-black">!</span>
+                                <div><p class="font-bold text-sm">IMDA SER Certification</p><p class="text-xs text-slate-400">Wireless tech testing. No approval = No import.</p></div>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <span class="bg-red-600 text-white w-5 h-5 rounded-full flex items-center justify-center text-[10px] mt-1 italic font-black">!</span>
+                                <div><p class="font-bold text-sm">NEA E-Waste (ERP)</p><p class="text-xs text-slate-400">Registration with ALBA required for recycling compliance.</p></div>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <span class="bg-red-600 text-white w-5 h-5 rounded-full flex items-center justify-center text-[10px] mt-1 italic font-black">!</span>
+                                <div><p class="font-bold text-sm">9% GST Compliance</p><p class="text-xs text-slate-400">Pricing must include local consumption tax.</p></div>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="bg-white p-8 rounded-3xl border border-stone-200 flex items-center gap-6">
+                        <div class="text-4xl">🏢</div>
+                        <div><p class="text-sm font-bold text-slate-950">Ease of Business</p><p class="text-3xl font-black text-red-600">Rank #2 <span class="text-xs font-normal text-slate-400">Globally</span></p></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION: CULTURE -->
+        <section id="sec-culture" class="section-hidden max-w-6xl mx-auto space-y-12 fade-in">
+            <h2 class="text-4xl font-black text-slate-950">Culture Truths: The Deep-Dive</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div class="bg-white p-10 rounded-3xl border-t-8 border-red-600 shadow-sm">
+                    <h4 class="text-2xl font-black italic mb-4">01. Kiasi (Fear of Failure)</h4>
+                    <p class="text-slate-600 text-sm leading-relaxed mb-6">Singaporeans won't buy a brand without <strong>Social Proof</strong>. One bad review on HardwareZone or Mothership can kill a launch. Trust is built via local service hubs.</p>
+                </div>
+                <div class="bg-white p-10 rounded-3xl border-t-8 border-slate-900 shadow-sm">
+                    <h4 class="text-2xl font-black italic mb-4">02. The Transit Bubble</h4>
+                    <p class="text-slate-600 text-sm leading-relaxed mb-6">Commuting is "Me-Time." MRT usage creates a massive demand for ANC. Audio isn't an accessory; it's a <strong>Sanctuary Barrier</strong>.</p>
+                </div>
+                <div class="bg-white p-10 rounded-3xl border-t-8 border-slate-900 shadow-sm">
+                    <h4 class="text-2xl font-black italic mb-4">03. Smart-Signalling</h4>
+                    <p class="text-slate-600 text-sm leading-relaxed mb-6">Finding a "Hidden Gem" that beats Apple/Sony at 1/3 price is a status symbol. It signals intelligence and research skills.</p>
+                </div>
+                <div class="bg-white p-10 rounded-3xl border-t-8 border-red-600 shadow-sm">
+                    <h4 class="text-2xl font-black italic mb-4">04. "Chop-Chop" Efficiency</h4>
+                    <p class="text-slate-600 text-sm leading-relaxed mb-6">Zero patience for connectivity issues or slow delivery. Products must be "One-Tap-Ready."</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION: CONSUMER & VIBE -->
+        <section id="sec-consumer" class="section-hidden max-w-6xl mx-auto space-y-12 fade-in">
+            <h2 class="text-4xl font-black text-slate-950">Audience & Vibe Match</h2>
+            <div class="flex flex-wrap gap-4 mb-8">
+                <button onclick="togglePersona('p1')" id="btn-p1" class="p-tab active px-6 py-2 bg-white rounded-full border border-stone-200 font-bold text-xs shadow-sm">The Commuter</button>
+                <button onclick="togglePersona('p2')" id="btn-p2" class="p-tab px-6 py-2 bg-stone-100 rounded-full border border-stone-200 font-bold text-xs">The Social Athlete</button>
+                <button onclick="togglePersona('p3')" id="btn-p3" class="p-tab px-6 py-2 bg-stone-100 rounded-full border border-stone-200 font-bold text-xs">The Student</button>
+            </div>
+            <div id="persona-display" class="bg-white p-10 rounded-3xl border border-stone-200 shadow-lg min-h-[300px] mb-12">
+                <!-- Content via JS -->
+            </div>
+
+            <h3 class="text-2xl font-black mb-8">Disruptor Benchmarks: "Vibe Match"</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="p-8 bg-white border border-stone-200 rounded-3xl">
+                    <h4 class="text-xl font-black text-slate-950 mb-2">PRISM+ (Electronics)</h4>
+                    <p class="text-sm text-slate-500 mb-6">Disrupted the monitor/TV market by offering high specs at 50% of Samsung/LG price. boAt's spiritual blueprint.</p>
+                    <a href="https://www.instagram.com/prismplus/" target="_blank" class="text-xs font-black text-red-600 uppercase italic">@prismplus on Instagram →</a>
+                </div>
+                <div class="p-8 bg-white border border-stone-200 rounded-3xl">
+                    <h4 class="text-xl font-black text-slate-950 mb-2">Secretlab (Lifestyle)</h4>
+                    <p class="text-sm text-slate-500 mb-6">The gold standard for local SG brand identity. High-fidelity photography and global collab strategy.</p>
+                    <a href="https://www.instagram.com/secretlab/" target="_blank" class="text-xs font-black text-slate-950 uppercase italic">@secretlab on Instagram →</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION: COMPETITORS -->
+        <section id="sec-competitors" class="section-hidden max-w-6xl mx-auto space-y-12 fade-in">
+            <h2 class="text-4xl font-black text-slate-950">Competitor War-Games</h2>
+            <div class="bg-white p-8 rounded-3xl border border-stone-200 shadow-xl">
+                <h3 class="font-bold text-center mb-6 text-xs uppercase tracking-widest text-slate-400">The SG Wearable Quadrant (Price vs. Vibe)</h3>
+                <div class="chart-container">
+                    <canvas id="compScatterChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION: PRICING -->
+        <section id="sec-pricing" class="section-hidden max-w-6xl mx-auto space-y-12 fade-in">
+            <h2 class="text-4xl font-black text-slate-950">Strategic Pricing Index</h2>
+            <div class="bg-white p-8 rounded-3xl border border-stone-200 shadow-sm mb-12">
+                <h3 class="font-bold text-center mb-8 text-xs uppercase text-slate-400">Target Pricing Comparison (SGD)</h3>
+                <div class="chart-container">
+                    <canvas id="pricingChart"></canvas>
+                </div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="p-8 bg-slate-950 text-white rounded-3xl">
+                    <h5 class="text-red-500 font-black uppercase text-[10px] tracking-widest mb-4">TWS Entry</h5>
+                    <p class="text-4xl font-black italic">$59 - $89</p>
+                    <p class="text-xs text-slate-500 mt-4">Goal: Mass volume via Shopee Flash Sales.</p>
+                </div>
+                <div class="p-8 bg-white border border-stone-200 rounded-3xl">
+                    <h5 class="text-slate-400 font-black uppercase text-[10px] tracking-widest mb-4">ANC Headphones</h5>
+                    <p class="text-4xl font-black italic">$129 - $169</p>
+                    <p class="text-xs text-slate-500 mt-4">Goal: Mid-Tier disruption of JBL/Sony.</p>
+                </div>
+                <div class="p-8 bg-white border border-stone-200 rounded-3xl">
+                    <h5 class="text-slate-400 font-black uppercase text-[10px] tracking-widest mb-4">Power Banks</h5>
+                    <p class="text-4xl font-black italic">$39 - $59</p>
+                    <p class="text-xs text-slate-500 mt-4">Goal: Accessory bundle at POS.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION: MARKETING -->
+        <section id="sec-marketing" class="section-hidden max-w-6xl mx-auto space-y-12 fade-in">
+            <h2 class="text-4xl font-black text-slate-950">Marketing Do's & Don'ts</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div class="bg-white p-10 rounded-3xl border border-stone-200">
+                    <h4 class="text-green-600 font-black text-xs uppercase tracking-widest mb-8">✓ The Do's</h4>
+                    <ul class="space-y-6 text-sm text-slate-600">
+                        <li>• <strong class="text-slate-950">Focus on "Smart-Spender" logic:</strong> Market as the intelligent choice, not the cheap choice.</li>
+                        <li>• <strong class="text-slate-950">LazMall/Shopee Mall Badges:</strong> Mandatory for trust validation in SG.</li>
+                        <li>• <strong class="text-slate-950">Local Review Seeding:</strong> Use local tech-bloggers (HardwareZone) over regional influencers.</li>
+                    </ul>
+                </div>
+                <div class="bg-white p-10 rounded-3xl border border-stone-200">
+                    <h4 class="text-red-600 font-black text-xs uppercase tracking-widest mb-8">✗ The Don'ts</h4>
+                    <ul class="space-y-6 text-sm text-slate-600">
+                        <li>• <strong class="text-slate-950">Avoid "Hard Sell":</strong> "BUY NOW!" triggers suspicion (Kiasi). Use educational "Spec-to-Spec" copy.</li>
+                        <li>• <strong class="text-slate-950">Don't Under-invest in CS:</strong> Absence of local support = high returns/refunds.</li>
+                        <li>• <strong class="text-slate-950">Don't Over-slang:</strong> Pandering with bad Singlish is an instant brand killer.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION: ROADMAP -->
+        <section id="sec-roadmap" class="section-hidden max-w-6xl mx-auto space-y-12 fade-in">
+            <h2 class="text-4xl font-black text-slate-950">12-Week Master GTM Plan</h2>
+            <div class="relative pl-8 border-l-4 border-stone-200 space-y-16 ml-8">
+                <div class="relative pl-10 timeline-step">
+                    <div class="absolute -left-[24px] top-0 w-10 h-10 bg-slate-950 text-white rounded-full flex items-center justify-center font-black">1</div>
+                    <h4 class="text-2xl font-black">W1-W4: Foundation</h4>
+                    <p class="text-sm text-slate-500 mt-2">Incorporate Pte Ltd (ACRA), secure IMDA certifications, and set up 3PL warehouse logistics.</p>
+                </div>
+                <div class="relative pl-10 timeline-step">
+                    <div class="absolute -left-[24px] top-0 w-10 h-10 bg-slate-950 text-white rounded-full flex items-center justify-center font-black">2</div>
+                    <h4 class="text-2xl font-black">W5-W8: Seeding</h4>
+                    <p class="text-sm text-slate-500 mt-2">Launch official LazMall/Shopee Mall stores. Begin influencer seeding with TikTok/YouTube reviewers.</p>
+                </div>
+                <div class="relative pl-10 timeline-step">
+                    <div class="absolute -left-[24px] top-0 w-10 h-10 bg-red-600 text-white rounded-full flex items-center justify-center font-black shadow-lg">3</div>
+                    <h4 class="text-2xl font-black text-red-600 italic">W9+: Blast-Off</h4>
+                    <p class="text-sm text-slate-500 mt-2">Mega Launch Event (11.11 or 12.12). Digital takeover at Somerset MRT. GrabExpress 2hr delivery go-live.</p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // CORE NAVIGATION CONTROLLER
+        function show(id) {
+            // Hide all sections
+            document.querySelectorAll('section').forEach(s => s.classList.add('section-hidden'));
+            
+            // Show target section
+            const target = document.getElementById('sec-' + id);
+            if (target) {
+                target.classList.remove('section-hidden');
+            }
+
+            // UI Feedback: Sidebar
+            document.querySelectorAll('#nav button').forEach(n => {
+                n.classList.remove('nav-active');
+                n.classList.add('text-slate-400');
+            });
+            const activeBtn = document.getElementById('nav-' + id);
+            if (activeBtn) {
+                activeBtn.classList.add('nav-active');
+                activeBtn.classList.remove('text-slate-400');
+            }
+
+            // Auto-init visual components
+            if(id === 'macro') initMacroCharts();
+            if(id === 'consumer') togglePersona('p1');
+            if(id === 'competitors') initCompChart();
+            if(id === 'pricing') initPricingChart();
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // PERSONA SYSTEM
+        const personas = {
+            p1: {
+                title: "The Commuter Pro",
+                img: "🏢",
+                age: "24-40",
+                quote: "MRT rides are my only private time. I need ANC to escape the crowd.",
+                drivers: ["Noise Cancellation", "Sleek Aesthetics", "Battery Life"],
+                product: "boAt Nirvana 751 ANC"
+            },
+            p2: {
+                title: "The Social Athlete",
+                img: "🏃",
+                age: "22-35",
+                quote: "My gear is part of my workout outfit. It needs to look sharp and survive sweat.",
+                drivers: ["IPX7 Rating", "Secure Fit", "Punchy Bass"],
+                product: "boAt Rockerz 255 Max"
+            },
+            p3: {
+                title: "The Gen Z Student",
+                img: "🤳",
+                age: "16-23",
+                quote: "I want what's viral on TikTok, but I'm saving for my holiday. boAt is the smart gem.",
+                drivers: ["Price <$80", "Viral Appeal", "Low Latency Gaming"],
+                product: "boAt Airdopes 141"
+            }
+        };
+
+        function togglePersona(id) {
+            const p = personas[id];
+            document.querySelectorAll('.p-tab').forEach(b => {
+                b.classList.remove('active', 'bg-white', 'shadow-sm');
+                b.classList.add('bg-stone-100');
+            });
+            document.getElementById('btn-' + id).classList.add('active', 'bg-white', 'shadow-sm');
+            document.getElementById('btn-' + id).classList.remove('bg-stone-100');
+
+            document.getElementById('persona-display').innerHTML = `
+                <div class="flex flex-col md:flex-row gap-12 items-center fade-in">
+                    <div class="w-32 h-32 bg-stone-50 rounded-full flex items-center justify-center text-7xl flex-shrink-0">${p.img}</div>
+                    <div class="flex-1">
+                        <h4 class="text-3xl font-black mb-1">${p.title}</h4>
+                        <p class="text-red-600 font-bold text-xs uppercase mb-4 tracking-widest">Target: ${p.age} years old</p>
+                        <p class="text-slate-500 italic mb-6">"${p.quote}"</p>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div><h5 class="text-[10px] font-black text-slate-400 uppercase mb-2">Drivers</h5><ul class="text-sm font-bold">${p.drivers.map(d => `<li>• ${d}</li>`).join('')}</ul></div>
+                            <div><h5 class="text-[10px] font-black text-slate-400 uppercase mb-2">Launch SKU</h5><p class="text-xl font-black text-red-600 italic">${p.product}</p></div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // CHARTS LOGIC
+        let chartInstances = {};
+
+        function initMacroCharts() {
+            if(chartInstances.macro) chartInstances.macro.destroy();
+            const ctx = document.getElementById('macroRadarChart').getContext('2d');
+            chartInstances.macro = new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: ['GDP', 'Ease of Biz', 'Digital Adoption', 'Stability', 'Logistics'],
+                    datasets: [{
+                        label: 'Singapore',
+                        data: [98, 99, 99, 95, 99],
+                        backgroundColor: 'rgba(220, 38, 38, 0.2)',
+                        borderColor: '#dc2626',
+                        pointBackgroundColor: '#dc2626'
+                    }]
+                },
+                options: { responsive: true, maintainAspectRatio: false, scales: { r: { beginAtZero: true, max: 100, ticks: { display: false } } } }
+            });
+        }
+
+        function initCompChart() {
+            if(chartInstances.comp) chartInstances.comp.destroy();
+            const ctx = document.getElementById('compScatterChart').getContext('2d');
+            chartInstances.comp = new Chart(ctx, {
+                type: 'bubble',
+                data: {
+                    datasets: [
+                        { label: 'Sony/Apple', data: [{x: 420, y: 9.5, r: 25}], backgroundColor: '#0f172a' },
+                        { label: 'JBL/Nothing', data: [{x: 180, y: 7.5, r: 15}], backgroundColor: '#64748b' },
+                        { label: 'Xiaomi/OEM', data: [{x: 40, y: 4, r: 20}], backgroundColor: '#cbd5e1' },
+                        { label: 'boAt (THE GAP)', data: [{x: 110, y: 8.5, r: 22}], backgroundColor: '#dc2626' }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: { title: { display: true, text: 'Price (SGD)' }, min: 0, max: 500 },
+                        y: { title: { display: true, text: 'Vibe Score' }, min: 2, max: 10 }
+                    }
+                }
+            });
+        }
+
+        function initPricingChart() {
+            if(chartInstances.price) chartInstances.price.destroy();
+            const ctx = document.getElementById('pricingChart').getContext('2d');
+            chartInstances.price = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['TWS Entry', 'TWS ANC', 'HP Pro', 'Power Bank'],
+                    datasets: [
+                        { label: 'boAt Target', data: [69, 99, 149, 45], backgroundColor: '#dc2626' },
+                        { label: 'Regional Avg', data: [99, 169, 240, 65], backgroundColor: '#cbd5e1' }
+                    ]
+                },
+                options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false }
+            });
+        }
+
+        // INIT ON LOAD
+        window.onload = () => show('summary');
+    </script>
+</body>
+</html>
